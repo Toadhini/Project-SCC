@@ -9,70 +9,9 @@ Knowing that I will need to keep track of visited nodes, I believe a set is the 
 To keep track of the pre and post order numbers, I believe a list is the best option to use.
 I believe that creating a counter is the best option to keep track of where we are in the pre and post counting.
 Doing this recursively makes the most sense to me so creating a helper function to call upon its self in prepost seems like a good idea\
-Giong off the logic I know I have to add the first node A 
+Going off the logic I know I have to add the first node A 
 
 ### Theoretical Analysis - Pre/Post Order Traversal
-
-#### Annotated Code
-
-```python
-def prepost(graph: GRAPH) -> list[dict[str, list[int]]]:
-    """
-    Return a list of DFS trees.
-    Each tree is a dict mapping each node label to a list of [pre, post] order numbers.
-    The graph should be searched in order of the keys in the dictionary.
-    """
-    # Track which nodes have been visited across all DFS trees
-    # Using a set provides O(1) lookup time for membership testing
-    visited = set()  # O(V) space
-
-    # Store the list of DFS trees (one tree per connected component)
-    # Each tree is a dictionary mapping node -> [pre_order, post_order]
-    trees = []  # O(V) space total
-
-    # Use a list to hold the counter so it can be modified within nested function
-    # This allows the counter to persist across recursive calls
-    # Both pre-order and post-order share the same counter sequence
-    counter = [0]  # O(1) space
-
-    # Nested DFS function that recursively explores the graph
-    # Parameters:
-    #   - node: current node being visited
-    #   - tree: dictionary storing pre/post numbers for current DFS tree
-    def dfs(node: str, tree: dict[str, list[int]]):
-        # Mark node as visited to avoid revisiting in future DFS calls
-        visited.add(node)  # O(1) operation
-
-        # Assign pre-order number (incremented before exploring children)
-        # Pre-order: number assigned when first visiting a node
-        counter[0] += 1  # O(1) operation
-        tree[node] = [counter[0], -1]  # O(1) operation
-
-        # Explore all neighbors of current node
-        if node in graph:  # O(1) dictionary lookup
-            # Sort neighbors alphabetically to ensure deterministic traversal order
-            # This is required for consistent test results
-            for neighbor in sorted(graph[node]):  # O(degree * log(degree)) per node
-                # Only visit unvisited neighbors (tree edges)
-                if neighbor not in visited:  # O(1) set lookup
-                    dfs(neighbor, tree)  # Recursive call
-
-        # Assign post-order number (incremented after exploring all children)
-        # Post-order: number assigned when backtracking from a node
-        counter[0] += 1  # O(1) operation
-        tree[node][1] = counter[0]  # O(1) operation
-
-    # Iterate through all nodes in sorted order to handle disconnected components
-    # Sorting ensures deterministic order for starting new DFS trees
-    for node in sorted(graph.keys()):  # O(V log V) for sorting
-        # Start a new DFS tree if node hasn't been visited
-        if node not in visited:  # O(1) set lookup
-            tree = {}  # Create new tree dictionary for this component
-            dfs(node, tree)  # Perform DFS from this starting node
-            trees.append(tree)  # O(1) amortized
-
-    return trees
-```
 
 #### Time Complexity Analysis
 
